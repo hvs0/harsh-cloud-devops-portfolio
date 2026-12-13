@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud &amp; DevOps Portfolio - Live</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1d2330; line-height: 1.5; }
+  header { background: #1d2330; color: #fff; padding: 28px 32px; }
+  header h1 { margin: 0 0 6px; font-size: 26px; }
+  header p { margin: 0; opacity: .85; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 20px 48px; }
+  h2 { margin-top: 36px; font-size: 20px; }
+  .card { background: #fff; border-radius: 10px; padding: 18px 20px; margin: 14px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 6px 0; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+  .live { background: #d6f5e0; color: #13692f; }
+  .partial { background: #fff1cc; color: #7a5a00; }
+  .todo { background: #e6e8ec; color: #555; }
+  code, pre { background: #eef0f4; border-radius: 4px; font-size: 13px; }
+  code { padding: 2px 6px; }
+  pre { background: #1d2330; color: #d7dde8; padding: 12px; border-radius: 8px; overflow-x: auto; }
+  a { color: #1f5fbf; }
+  input { padding: 8px 10px; border: 1px solid #c5cad3; border-radius: 6px; margin: 4px 6px 4px 0; width: 220px; }
+  button { padding: 9px 16px; border: 0; border-radius: 6px; background: #1f5fbf; color: #fff; cursor: pointer; }
+  .muted { color: #667; font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; }
+  td, th { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e4e7ec; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cloud &amp; DevOps Portfolio</h1>
+  <p>Four independent projects covering infrastructure, GitOps on Kubernetes, SRE observability, and DevSecOps. Each lives in its own GitHub repository.</p>
+</header>
+
+<main>
+  <h2>Live right now</h2>
+
+  <div class="card">
+    <h3>1. Orders API on AWS Lambda <span class="tag live">LIVE</span></h3>
+    <p>FastAPI service with Postgres (Neon, Singapore) running on AWS Lambda behind API Gateway.</p>
+    <p>Health: <strong id="health-sg">checking...</strong> &middot; <a href="https://jasgyvcb07.execute-api.ap-southeast-1.amazonaws.com/docs" target="_blank" rel="noopener">API docs</a></p>
+  </div>
+
+  <div class="card">
+    <h3>2. Terraform + Ansible on EC2 <span class="tag live">LIVE</span></h3>
+    <p>Terraform builds the VPC, instance, IAM role, flow logs and ECR repository. Ansible installs Docker, pulls the image from ECR with the instance role, and runs the API on port 80.</p>
+    <p>Health: <strong id="health-ec2">checking...</strong> &middot; <a href="http://54.179.181.226/docs" target="_blank" rel="noopener">API docs on EC2</a></p>
+    <p class="muted">Repo: <a href="https://github.com/hvs0/aws-infrastructure-automation" target="_blank" rel="noopener">aws-infrastructure-automation</a></p>
+  </div>
+
+  <div class="card">
+    <h3>3. Kubernetes + GitOps (ArgoCD) <span class="tag partial">RUNNING LOCALLY, NOT PUBLIC YET</span></h3>
+    <p>Helm chart with a security context, NetworkPolicy and probes. ArgoCD syncs it from Git: change the replica count in Git and the cluster follows. A manual change to the cluster is reverted within seconds. Verified on a local kind cluster.</p>
+    <p class="muted">Repo: <a href="https://github.com/hvs0/enterprise-gitops-platform" target="_blank" rel="noopener">enterprise-gitops-platform</a> &middot; Public cluster is pending a free Kubernetes host.</p>
+  </div>
+
+  <div class="card">
+    <h3>4. SRE observability <span class="tag partial">RUNNING LOCALLY, NOT PUBLIC YET</span></h3>
+    <p>Prometheus scrapes the API's metrics. SLO alert rules cover availability, error rate and latency. Loki collects logs. A Grafana dashboard is provisioned from code. A scripted outage drill was run: the API was stopped, <code>OrdersApiDown</code> fired after about 90 seconds, GitOps restored the service, and the alert cleared.</p>
+    <p class="muted">Repo: <a href="https://github.com/hvs0/sre-observability-platform" target="_blank" rel="noopener">sre-observability-platform</a></p>
+  </div>
+
+  <div class="card">
+    <h3>5. DevSecOps pipeline <span class="tag partial">PIPELINE READY, PUBLISH PENDING</span></h3>
+    <p>Five gates: gitleaks (secrets), bandit (code), pip-audit (dependencies), Checkov (IaC), Trivy (container image). Any failing gate fails the build. Running the same tools locally found and fixed real issues: 14 dependency CVEs and HIGH/CRITICAL base-image CVEs.</p>
+    <p class="muted">Repo: <a href="https://github.com/hvs0/devsecops-security-platform" target="_blank" rel="noopener">devsecops-security-platform</a></p>
+  </div>
+
+  <h2>Try the live API</h2>
+  <div class="card">
+    <p>Creates a real row in the live Postgres database on AWS Lambda.</p>
+    <form id="order-form">
+      <input id="item" placeholder="Item name" maxlength="100" required>
+      <input id="qty" type="number" min="1" max="1000" value="1" required>
+      <button type="submit">Create order</button>
+    </form>
+    <pre id="result">Result will appear here.</pre>
+  </div>
+
+  <h2>Verify it yourself</h2>
+  <pre>curl http://54.179.181.226/healthz
+curl https://jasgyvcb07.execute-api.ap-southeast-1.amazonaws.com/healthz
+curl -X POST https://jasgyvcb07.execute-api.ap-southeast-1.amazonaws.com/orders \
+     -H "Content-Type: application/json" -d '{"item":"widget","quantity":2}'</pre>
+</main>
+
+<script>
+  const SG = "https://jasgyvcb07.execute-api.ap-southeast-1.amazonaws.com";
+  const EC2 = "http://54.179.181.226";
+
+  function setHealth(id, url) {
+    fetch(url + "/healthz")
+      .then(r => r.json())
+      .then(j => { document.getElementById(id).textContent = j.status === "ok" ? "OK" : JSON.stringify(j); })
+      .catch(() => { document.getElementById(id).textContent = "unreachable"; });
+  }
+  setHealth("health-sg", SG);
+  setHealth("health-ec2", EC2);
+
+  document.getElementById("order-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const out = document.getElementById("result");
+    out.textContent = "Sending...";
+    try {
+      const r = await fetch(SG + "/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ item: document.getElementById("item").value, quantity: parseInt(document.getElementById("qty").value, 10) })
+      });
+      out.textContent = r.status + "\n" + JSON.stringify(await r.json(), null, 2);
+    } catch (err) {
+      out.textContent = "Request failed: " + err;
+    }
+  });
+</script>
+</body>
+</html>
