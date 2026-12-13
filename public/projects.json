@@ -1,0 +1,72 @@
+{
+  "projects": [
+    {
+      "id": "gitops",
+      "name": "Kubernetes & GitOps Platform",
+      "icon": "Boxes",
+      "accent": "sky",
+      "repo": "https://github.com/hvs0/enterprise-gitops-platform",
+      "summary": "A Helm-packaged service on Kubernetes. ArgoCD syncs the cluster from Git, so the repository is the source of truth.",
+      "stack": ["Kubernetes (kind)", "Helm", "ArgoCD", "GitOps"],
+      "architecture": ["Git", "ArgoCD", "Helm chart", "kind cluster"],
+      "statuses": [
+        { "label": "Implemented", "note": "Helm chart with security context, NetworkPolicy and probes" },
+        { "label": "Verified", "note": "ArgoCD GitOps sync working on a local kind cluster" }
+      ],
+      "deployment": "Local kind cluster only. No public dashboard yet.",
+      "dashboard": null
+    },
+    {
+      "id": "aws",
+      "name": "AWS Infrastructure Automation",
+      "icon": "Cloud",
+      "accent": "amber",
+      "repo": "https://github.com/hvs0/aws-infrastructure-automation",
+      "summary": "Terraform builds the AWS network, instance and registry. Ansible configures the instance and runs the orders API container from ECR.",
+      "stack": ["Terraform", "Ansible", "AWS EC2", "ECR", "Docker", "FastAPI", "Neon Postgres"],
+      "architecture": ["Terraform", "VPC + EC2", "Ansible", "ECR image", "API on port 80"],
+      "statuses": [
+        { "label": "Implemented", "note": "Terraform and Ansible in the repository" },
+        { "label": "Deployed", "note": "Running on a public EC2 instance in ap-southeast-1" }
+      ],
+      "deployment": "Terraform and Ansible deployed to a public EC2 instance.",
+      "dashboard": {
+        "url": "https://aws-infra-dashboard.vercel.app",
+        "checkedAt": "2026-12-13",
+        "httpStatus": 200
+      }
+    },
+    {
+      "id": "sre",
+      "name": "SRE Observability Platform",
+      "icon": "Activity",
+      "accent": "violet",
+      "repo": "https://github.com/hvs0/sre-observability-platform",
+      "summary": "Prometheus metrics, SLO alert rules, Loki logs and a provisioned Grafana dashboard, exercised with a scripted outage drill.",
+      "stack": ["Prometheus", "Grafana", "Loki", "Kubernetes (kind)"],
+      "architecture": ["API metrics", "Prometheus", "SLO alerts", "Grafana", "Loki logs"],
+      "statuses": [
+        { "label": "Implemented", "note": "Prometheus rules, Grafana dashboard and Loki config in the repository" },
+        { "label": "Verified", "note": "Alerts and outage drill verified locally on kind" }
+      ],
+      "deployment": "Local kind cluster only. No public dashboard yet.",
+      "dashboard": null
+    },
+    {
+      "id": "devsecops",
+      "name": "DevSecOps Security Platform",
+      "icon": "ShieldCheck",
+      "accent": "emerald",
+      "repo": "https://github.com/hvs0/devsecops-security-platform",
+      "summary": "A GitHub Actions pipeline with five security gates. Any failing gate fails the build.",
+      "stack": ["GitHub Actions", "gitleaks", "bandit", "pip-audit", "Checkov", "Trivy"],
+      "architecture": ["Push", "gitleaks", "bandit", "pip-audit", "Checkov", "Trivy"],
+      "statuses": [
+        { "label": "Implemented", "note": "Five gates defined in GitHub Actions" },
+        { "label": "Tested", "note": "All five gates passing on main" }
+      ],
+      "deployment": "Pipeline only. No dashboard.",
+      "dashboard": null
+    }
+  ]
+}
