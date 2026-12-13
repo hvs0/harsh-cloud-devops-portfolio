@@ -1,7 +1,9 @@
 export type Accent = 'sky' | 'amber' | 'violet' | 'emerald'
 
+export type StatusLabel = 'Implemented' | 'Tested' | 'Live' | 'Local only' | 'Not public' | 'Not connected'
+
 export interface ProjectStatus {
-  label: 'Implemented' | 'Tested' | 'Deployed' | 'Verified'
+  label: StatusLabel
   note: string
 }
 
@@ -9,6 +11,15 @@ export interface Dashboard {
   url: string
   checkedAt: string
   httpStatus: number
+  // False when the page answers but has no backend data (for example NOT CONNECTED).
+  connected: boolean
+  shows: string
+}
+
+export interface Screenshot {
+  src: string
+  alt: string
+  caption: string
 }
 
 export interface Project {
@@ -21,7 +32,10 @@ export interface Project {
   stack: string[]
   architecture: string[]
   statuses: ProjectStatus[]
+  details: string[]
+  limits: string[]
   deployment: string
+  screenshot: Screenshot | null
   dashboard: Dashboard | null
 }
 

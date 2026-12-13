@@ -1,6 +1,6 @@
 export const GITHUB_URL = 'https://github.com/hvs0'
 
-export type StageStatus = 'deployed' | 'local' | 'in-progress'
+export type StageStatus = 'deployed' | 'local' | 'not-public' | 'not-connected'
 
 export interface DiagramNode {
   id: string
@@ -10,25 +10,26 @@ export interface DiagramNode {
   status: StageStatus
 }
 
-// Status values are taken from the repositories and from a read-only AWS check
-// (EC2 instance running, ECR repository and Lambda function present in ap-southeast-1).
-// Anything not verified on public infrastructure is marked local only.
+// Status values come from the repository READMEs and from the live checks recorded in public/projects.json.
+// Anything not reachable from the internet is marked local only or not public.
 export const architectureNodes: readonly DiagramNode[] = [
-  { id: 'github', lane: 'delivery', title: 'GitHub', sub: '4 repositories', status: 'deployed' },
-  { id: 'actions', lane: 'delivery', title: 'GitHub Actions', sub: '5 security gates', status: 'deployed' },
-  { id: 'iac', lane: 'delivery', title: 'Terraform + Ansible', sub: 'VPC, EC2, IAM, ECR', status: 'deployed' },
-  { id: 'aws', lane: 'delivery', title: 'AWS', sub: 'EC2, ECR, Lambda', status: 'deployed' },
-  { id: 'dashboard', lane: 'delivery', title: 'AWS dashboard', sub: 'HTTP 200 on 2026-12-13', status: 'deployed' },
-  { id: 'git', lane: 'gitops', title: 'Git (Helm chart)', sub: 'source of truth', status: 'local' },
-  { id: 'argocd', lane: 'gitops', title: 'ArgoCD', sub: 'syncs the cluster from Git', status: 'local' },
-  { id: 'kind', lane: 'gitops', title: 'Kubernetes (kind)', sub: 'local cluster only', status: 'local' },
+  { id: 'github', lane: 'delivery', title: 'GitHub', sub: 'Four project repositories', status: 'deployed' },
+  { id: 'actions', lane: 'delivery', title: 'GitHub Actions', sub: 'Five security gates + aggregate', status: 'deployed' },
+  { id: 'iac', lane: 'delivery', title: 'Terraform + Ansible', sub: 'VPC, EC2, IAM role, ECR', status: 'deployed' },
+  { id: 'aws', lane: 'delivery', title: 'AWS (ap-southeast-1)', sub: 'Read-only inventory Lambda', status: 'deployed' },
+  { id: 'dashboard', lane: 'delivery', title: 'AWS dashboard', sub: 'Vercel, HTTP 200 on 2026-12-14', status: 'deployed' },
+  { id: 'git', lane: 'gitops', title: 'Git (Helm chart)', sub: 'Source of truth', status: 'local' },
+  { id: 'argocd', lane: 'gitops', title: 'ArgoCD', sub: 'Syncs the kind cluster from Git', status: 'local' },
+  { id: 'kind', lane: 'gitops', title: 'Kubernetes (kind)', sub: 'Local cluster on the PC', status: 'local' },
   { id: 'observability', lane: 'gitops', title: 'Observability', sub: 'Prometheus, Grafana, Loki', status: 'local' },
+  { id: 'status-api', lane: 'gitops', title: 'Status API (k3s)', sub: 'Not reachable from the internet yet', status: 'not-public' },
 ] as const
 
 export const statusLabels: Record<StageStatus, string> = {
   deployed: 'Deployed',
   local: 'Local only',
-  'in-progress': 'In progress',
+  'not-public': 'Not public',
+  'not-connected': 'Not connected',
 }
 
 export const highlights = [
@@ -46,11 +47,11 @@ export const highlights = [
   },
   {
     title: 'Observability',
-    body: 'Prometheus scrapes the API metrics and evaluates SLO alert rules for availability, error rate and latency. Loki collects logs and a Grafana dashboard is provisioned from code.',
+    body: 'Prometheus scrapes the orders-api metrics and evaluates SLO alert rules for availability and error rate, unit-tested with promtool. Loki collects logs, and the Grafana dashboard is provisioned from code.',
   },
   {
     title: 'Incident response',
-    body: 'A scripted outage drill was run on a local kind cluster to verify that the alerting fires when the API is stopped.',
+    body: 'A scripted outage drill stops the API on the local kind cluster. Detection time and MTTR are recorded only after a drill has run.',
   },
   {
     title: 'DevSecOps',
@@ -63,10 +64,10 @@ export const highlights = [
 ] as const
 
 export const skillGroups = [
-  { category: 'Cloud', items: ['AWS EC2', 'AWS Lambda', 'API Gateway', 'S3', 'CloudFront', 'ECR', 'CloudWatch'] },
+  { category: 'Cloud', items: ['AWS EC2', 'AWS Lambda', 'HTTP API', 'ECR', 'IAM', 'S3', 'CloudFront'] },
   { category: 'Infrastructure as Code', items: ['Terraform', 'Ansible', 'Helm'] },
   { category: 'Containers & Orchestration', items: ['Docker', 'Kubernetes (kind)', 'ArgoCD'] },
-  { category: 'Observability', items: ['Prometheus', 'Grafana', 'Loki', 'CloudWatch'] },
+  { category: 'Observability', items: ['Prometheus', 'Alertmanager', 'Grafana', 'Loki', 'promtool'] },
   { category: 'CI/CD & Security', items: ['GitHub Actions', 'gitleaks', 'bandit', 'pip-audit', 'Checkov', 'Trivy'] },
-  { category: 'Application', items: ['Python', 'FastAPI', 'TypeScript', 'React', 'Neon Postgres'] },
+  { category: 'Application', items: ['Python', 'FastAPI', 'TypeScript', 'React', 'Vite', 'Vercel'] },
 ] as const

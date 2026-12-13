@@ -1,40 +1,69 @@
 {
   "projects": [
     {
-      "id": "gitops",
-      "name": "Kubernetes & GitOps Platform",
-      "icon": "Boxes",
-      "accent": "sky",
-      "repo": "https://github.com/hvs0/enterprise-gitops-platform",
-      "summary": "A Helm-packaged service on Kubernetes. ArgoCD syncs the cluster from Git, so the repository is the source of truth.",
-      "stack": ["Kubernetes (kind)", "Helm", "ArgoCD", "GitOps"],
-      "architecture": ["Git", "ArgoCD", "Helm chart", "kind cluster"],
-      "statuses": [
-        { "label": "Implemented", "note": "Helm chart with security context, NetworkPolicy and probes" },
-        { "label": "Verified", "note": "ArgoCD GitOps sync working on a local kind cluster" }
-      ],
-      "deployment": "Local kind cluster only. No public dashboard yet.",
-      "dashboard": null
-    },
-    {
       "id": "aws",
       "name": "AWS Infrastructure Automation",
       "icon": "Cloud",
       "accent": "amber",
       "repo": "https://github.com/hvs0/aws-infrastructure-automation",
-      "summary": "Terraform builds the AWS network, instance and registry. Ansible configures the instance and runs the orders API container from ECR.",
-      "stack": ["Terraform", "Ansible", "AWS EC2", "ECR", "Docker", "FastAPI", "Neon Postgres"],
-      "architecture": ["Terraform", "VPC + EC2", "Ansible", "ECR image", "API on port 80"],
+      "summary": "Terraform manages the AWS resources in ap-southeast-1. A read-only inventory Lambda and dashboard report what exists and how much of it Terraform manages.",
+      "stack": ["Terraform", "Ansible", "AWS EC2", "ECR", "AWS Lambda", "HTTP API", "Docker", "Vercel"],
+      "architecture": ["Terraform", "AWS resources", "Inventory Lambda (Describe and List)", "Dashboard on Vercel"],
       "statuses": [
         { "label": "Implemented", "note": "Terraform and Ansible in the repository" },
-        { "label": "Deployed", "note": "Running on a public EC2 instance in ap-southeast-1" }
+        { "label": "Live", "note": "Dashboard returns HTTP 200. Read-only." }
       ],
-      "deployment": "Terraform and Ansible deployed to a public EC2 instance.",
+      "details": [
+        "Terraform creates the VPC, public subnet, security group, an EC2 t3.micro that requires IMDSv2 with an encrypted gp3 root volume, and the ECR repository.",
+        "Ansible configures the instance, logs in to ECR with the instance role, runs the container on port 80 and waits for /healthz.",
+        "The inventory Lambda uses only Describe and List calls. The dashboard shows the resource count by type and the Terraform coverage."
+      ],
+      "limits": [
+        "Read-only. The dashboard cannot create, change or delete resources.",
+        "The inventory is a snapshot from when it was loaded. Refresh the page to update it."
+      ],
+      "deployment": "Terraform and Ansible are applied to a public EC2 instance in ap-southeast-1. The dashboard is hosted on Vercel.",
+      "screenshot": {
+        "src": "screenshots/aws-dashboard-1280.png",
+        "alt": "AWS Infrastructure Dashboard overview showing 14 resources in ap-southeast-1 and 50 percent Terraform coverage",
+        "caption": "Captured from the live dashboard on 2026-12-14 at 1280 px wide."
+      },
       "dashboard": {
         "url": "https://aws-infra-dashboard.vercel.app",
-        "checkedAt": "2026-12-13",
-        "httpStatus": 200
+        "checkedAt": "2026-12-14",
+        "httpStatus": 200,
+        "connected": true,
+        "shows": "Live inventory of AWS resources in ap-southeast-1"
       }
+    },
+    {
+      "id": "gitops",
+      "name": "Kubernetes & GitOps Platform",
+      "icon": "Boxes",
+      "accent": "sky",
+      "repo": "https://github.com/hvs0/enterprise-gitops-platform",
+      "summary": "A Helm chart for the orders API, synced to a local kind cluster by ArgoCD. The status API for the EC2 k3s cluster is not publicly reachable yet.",
+      "stack": ["Kubernetes (kind)", "k3s", "Helm", "ArgoCD", "Kubernetes RBAC", "NetworkPolicy", "Docker"],
+      "architecture": ["Git (charts/orders-api)", "ArgoCD", "Helm render", "kind cluster, orders namespace"],
+      "statuses": [
+        { "label": "Implemented", "note": "Helm chart with security context, NetworkPolicy and probes" },
+        { "label": "Local only", "note": "ArgoCD sync verified on a local kind cluster" },
+        { "label": "Not public", "note": "The status API is not reachable from the internet" }
+      ],
+      "details": [
+        "Git is the source of truth. A merged change to the chart is synced by ArgoCD into the kind cluster. Proof run on 2026-12-13: replicas went from 3 to 4 and back to 3, each change synced within about 30 seconds.",
+        "The dashboard-api service account has read-only RBAC for pods, services, nodes, namespaces and deployments. Secrets, exec and log access are denied, and this was checked with kubectl auth can-i.",
+        "The orders-api NetworkPolicy allows ingress only on TCP 8000. Enforcement was confirmed on the kind cluster."
+      ],
+      "limits": [
+        "The status API is not public. It is a ClusterIP service with no Ingress, NodePort or LoadBalancer.",
+        "A public version through CloudFront is planned. It is not merged or deployed.",
+        "The EC2 k3s cluster is applied by hand with Helm and is not managed by ArgoCD. Its NetworkPolicy is applied but its enforcement is not tested.",
+        "The Kubernetes API, ArgoCD UI, Prometheus and Grafana are not exposed outside the cluster or the PC."
+      ],
+      "deployment": "A local kind cluster on the PC, and a single-node k3s cluster on one EC2 t3.micro. Neither is always-on or public except the orders API on the EC2 instance.",
+      "screenshot": null,
+      "dashboard": null
     },
     {
       "id": "sre",
@@ -42,15 +71,37 @@
       "icon": "Activity",
       "accent": "violet",
       "repo": "https://github.com/hvs0/sre-observability-platform",
-      "summary": "Prometheus metrics, SLO alert rules, Loki logs and a provisioned Grafana dashboard, exercised with a scripted outage drill.",
-      "stack": ["Prometheus", "Grafana", "Loki", "Kubernetes (kind)"],
-      "architecture": ["API metrics", "Prometheus", "SLO alerts", "Grafana", "Loki logs"],
+      "summary": "Prometheus SLO alert rules, Grafana dashboards, Loki logs and a scripted outage drill for an orders-api service on a local kind cluster.",
+      "stack": ["Prometheus", "Alertmanager", "Grafana", "Loki", "promtool", "Python", "FastAPI", "React", "Kubernetes (kind)"],
+      "architecture": ["orders-api metrics", "Prometheus and SLO alerts", "Grafana", "Loki logs", "Outage drill"],
       "statuses": [
-        { "label": "Implemented", "note": "Prometheus rules, Grafana dashboard and Loki config in the repository" },
-        { "label": "Verified", "note": "Alerts and outage drill verified locally on kind" }
+        { "label": "Implemented", "note": "Alert rules, dashboards, Loki config and drill script in the repository" },
+        { "label": "Local only", "note": "Runs on the local kind cluster while the PC is on" },
+        { "label": "Not connected", "note": "The hosted dashboard has no backend and shows NOT CONNECTED" }
       ],
-      "deployment": "Local kind cluster only. No public dashboard yet.",
-      "dashboard": null
+      "details": [
+        "A stdlib-only Python probe measures availability and p95 latency against the SLO objectives in slo/orders-api.json.",
+        "The alert rules are unit-tested with promtool. The outage drill stops the API, and detection time and MTTR are recorded only after a drill has actually run.",
+        "The read-only dashboard has a FastAPI backend that queries Prometheus and Loki with GET requests. With no backend connection it shows NOT CONNECTED and no estimated data."
+      ],
+      "limits": [
+        "Not always-on. It runs only on the local kind cluster while the PC and cluster are running.",
+        "Prometheus, Grafana, Alertmanager and Loki are reachable only through kubectl port-forward. There is no external alert receiver; Alertmanager has only a null receiver.",
+        "The request counter does not count unhandled 500 errors, so those do not move the error-rate alert. See docs/AUDIT.md in the repository."
+      ],
+      "deployment": "Local development only. The hosted dashboard is a static front end without its backend, so it does not show live data.",
+      "screenshot": {
+        "src": "screenshots/sre-dashboard-1280.png",
+        "alt": "SRE console overview showing a NOT CONNECTED banner because the backend is not reachable",
+        "caption": "The hosted dashboard as it is today: no backend connection, so no data is shown."
+      },
+      "dashboard": {
+        "url": "https://sre-dashboard-blond.vercel.app",
+        "checkedAt": "2026-12-14",
+        "httpStatus": 200,
+        "connected": false,
+        "shows": "NOT CONNECTED. No Prometheus or Loki data is shown."
+      }
     },
     {
       "id": "devsecops",
@@ -58,15 +109,36 @@
       "icon": "ShieldCheck",
       "accent": "emerald",
       "repo": "https://github.com/hvs0/devsecops-security-platform",
-      "summary": "A GitHub Actions pipeline with five security gates. Any failing gate fails the build.",
-      "stack": ["GitHub Actions", "gitleaks", "bandit", "pip-audit", "Checkov", "Trivy"],
-      "architecture": ["Push", "gitleaks", "bandit", "pip-audit", "Checkov", "Trivy"],
+      "summary": "A GitHub Actions workflow with five security gates and an aggregate gate. Any failing gate fails the run. A read-only dashboard shows the results from the public GitHub API.",
+      "stack": ["GitHub Actions", "gitleaks", "bandit", "pip-audit", "Checkov", "Trivy", "React", "TypeScript", "Vite", "Vercel"],
+      "architecture": ["Push", "Five gates", "Security gate (aggregate)", "Dashboard (GitHub REST API)"],
       "statuses": [
-        { "label": "Implemented", "note": "Five gates defined in GitHub Actions" },
-        { "label": "Tested", "note": "All five gates passing on main" }
+        { "label": "Implemented", "note": "Five gates and the aggregate gate in one workflow" },
+        { "label": "Tested", "note": "All gates passing on main in the latest run checked (run #13)" },
+        { "label": "Live", "note": "Dashboard returns HTTP 200" }
       ],
-      "deployment": "Pipeline only. No dashboard.",
-      "dashboard": null
+      "details": [
+        "gitleaks scans for secrets, bandit checks Python code at medium severity or higher, pip-audit checks dependencies, Checkov checks the Helm chart and Terraform, and Trivy scans the container image for fixable HIGH and CRITICAL issues.",
+        "The dashboard reads runs, gate jobs and job logs from the public GitHub REST API in the browser. It uses no token.",
+        "Each gate publishes pass or fail. No findings files are uploaded yet, so the Scanner findings page reports none."
+      ],
+      "limits": [
+        "The GitHub API is used without a token, so the dashboard is limited to 60 requests per hour per IP. The page shows the reset time when the limit is reached.",
+        "Pass or fail is the only stored result. The dashboard cannot show individual findings yet."
+      ],
+      "deployment": "The pipeline runs in GitHub Actions on each push. The dashboard is hosted on Vercel and is read-only.",
+      "screenshot": {
+        "src": "screenshots/devsecops-dashboard-1280.png",
+        "alt": "DevSecOps dashboard overview showing the latest run passing all five gates on main",
+        "caption": "Captured from the live dashboard on 2026-12-14 at 1280 px wide."
+      },
+      "dashboard": {
+        "url": "https://devsecops-dashboard.vercel.app",
+        "checkedAt": "2026-12-14",
+        "httpStatus": 200,
+        "connected": true,
+        "shows": "Latest pipeline run on main, with each gate's result"
+      }
     }
   ]
 }

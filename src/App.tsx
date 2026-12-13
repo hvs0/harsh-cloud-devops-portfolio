@@ -47,8 +47,12 @@ export default function App() {
   const [reloadKey, setReloadKey] = useState(0)
   const projectsState = useProjects(reloadKey)
   const retry = () => setReloadKey((k) => k + 1)
-  const checkedDashboards =
-    projectsState.status === 'ready' ? projectsState.projects.filter((p) => dashboardState(p.dashboard) === 'live') : []
+  const liveCount =
+    projectsState.status === 'ready' ? projectsState.projects.filter((p) => dashboardState(p.dashboard) === 'live').length : 0
+  const notConnectedCount =
+    projectsState.status === 'ready'
+      ? projectsState.projects.filter((p) => dashboardState(p.dashboard) === 'not-connected').length
+      : 0
 
   return (
     <div className="min-h-screen">
@@ -107,22 +111,27 @@ export default function App() {
                 <div>
                   <dt className="font-semibold text-emerald-300">Deployed</dt>
                   <dd className="mt-1 leading-relaxed text-muted">
-                    AWS EC2 instance, ECR repository and Lambda inventory API in ap-southeast-1. GitHub Actions gates run on
-                    each change.
+                    AWS resources managed by Terraform in ap-southeast-1, a read-only inventory Lambda and its dashboard on Vercel.
+                    GitHub Actions security gates run on each push.
                   </dd>
                 </div>
                 <div>
                   <dt className="font-semibold text-sky-300">Local only</dt>
                   <dd className="mt-1 leading-relaxed text-muted">
-                    Kubernetes (kind), ArgoCD, Prometheus, Grafana and Loki. Verified on a local kind cluster.
+                    Kubernetes (kind), ArgoCD, Prometheus, Grafana and Loki on a local kind cluster. Not always-on.
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-amber-300">Not public</dt>
+                  <dd className="mt-1 leading-relaxed text-muted">
+                    The k3s status API, ArgoCD, Prometheus, Grafana and the Kubernetes API. The SRE hosted dashboard is up but
+                    shows NOT CONNECTED.
                   </dd>
                 </div>
                 <div>
                   <dt className="font-semibold text-ink">Public dashboards</dt>
                   <dd className="mt-1 leading-relaxed text-muted">
-                    {checkedDashboards.length > 0
-                      ? `${checkedDashboards.length} live (HTTP 200 on the last check). The others are not deployed yet.`
-                      : 'None confirmed live. Each project page states its dashboard status.'}
+                    {`${liveCount} live with data (HTTP 200 on the last check). ${notConnectedCount} answers but shows NOT CONNECTED. The others are not deployed yet.`}
                   </dd>
                 </div>
               </dl>
@@ -138,7 +147,7 @@ export default function App() {
           id="projects"
           eyebrow="01 · Projects"
           title="Four projects, stated as they are"
-          intro="Each project lives in its own repository. Status labels are the ones recorded for each project; a dashboard is shown as live only when its last check returned HTTP 200."
+          intro="Each project lives in its own repository. Status labels are the ones recorded for each project. A dashboard is shown as live only when its last check returned HTTP 200 and it has data."
         >
           <Projects state={projectsState} onRetry={retry} />
         </Section>
@@ -147,7 +156,7 @@ export default function App() {
           id="project-pages"
           eyebrow="02 · Project pages"
           title="Project details"
-          intro="Architecture, stack, status and dashboard state for each project. Where a project has no public dashboard, it says Not deployed yet."
+          intro="What each project does, its limits, architecture, stack and dashboard state. Where a project has no public dashboard, it says so."
         >
           <ProjectPages state={projectsState} onRetry={retry} />
         </Section>
@@ -195,7 +204,7 @@ export default function App() {
           id="proof"
           eyebrow="06 · Proof"
           title="Repositories and checked links"
-          intro="Source repositories, and the one dashboard link checked for this site. Screenshots of this page are in the repository's docs folder."
+          intro="Source repositories and the dashboard links checked on 2026-12-14. Each link is labelled by what it actually shows."
         >
           {projectsState.status === 'ready' ? (
             <ul className="divide-y divide-line rounded-lg border border-line bg-panel">
@@ -209,6 +218,11 @@ export default function App() {
                     {dashboardState(p.dashboard) === 'live' && p.dashboard && (
                       <a className="text-accent hover:underline" href={p.dashboard.url} target="_blank" rel="noopener noreferrer">
                         Live dashboard (HTTP {p.dashboard.httpStatus})
+                      </a>
+                    )}
+                    {dashboardState(p.dashboard) === 'not-connected' && p.dashboard && (
+                      <a className="text-amber-300 hover:underline" href={p.dashboard.url} target="_blank" rel="noopener noreferrer">
+                        Hosted page: NOT CONNECTED
                       </a>
                     )}
                   </span>

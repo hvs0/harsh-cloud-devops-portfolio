@@ -3,7 +3,8 @@ import { architectureNodes, statusLabels, type DiagramNode, type StageStatus } f
 const palette: Record<StageStatus, { stroke: string; text: string }> = {
   deployed: { stroke: '#34d399', text: '#6ee7b7' },
   local: { stroke: '#38bdf8', text: '#7dd3fc' },
-  'in-progress': { stroke: '#fbbf24', text: '#fcd34d' },
+  'not-public': { stroke: '#fbbf24', text: '#fcd34d' },
+  'not-connected': { stroke: '#fbbf24', text: '#fcd34d' },
 }
 
 // Desktop: two lanes, left to right. Mobile: one column, top to bottom.
@@ -89,8 +90,9 @@ function DesktopDiagram() {
     >
       <title id="arch-desktop-title">Delivery and GitOps architecture</title>
       <desc id="arch-desktop-desc">
-        Delivery lane: GitHub, GitHub Actions security gates, Terraform and Ansible, AWS EC2 ECR and Lambda, and the AWS
-        dashboard. GitOps lane: Git, ArgoCD, Kubernetes on kind, and Prometheus, Grafana and Loki. Each stage shows its status.
+        Delivery lane: GitHub, GitHub Actions security gates, Terraform and Ansible, AWS EC2, ECR and Lambda, and the AWS
+        dashboard on Vercel. GitOps lane: Git, ArgoCD, Kubernetes on kind, Prometheus, Grafana and Loki, and the k3s status
+        API, which is not public. Each stage shows its status.
       </desc>
       {arrowDefs}
       <text x={12} y={36} fill="#8d97a6" fontSize={12} letterSpacing="0.12em">
@@ -177,15 +179,16 @@ function MobileDiagram() {
   )
 }
 
-const legend: StageStatus[] = ['deployed', 'local', 'in-progress']
+const legend: StageStatus[] = ['deployed', 'local', 'not-public']
 const legendClass: Record<StageStatus, string> = {
   deployed: 'border-emerald-400/40 text-emerald-300',
   local: 'border-sky-400/40 text-sky-300',
-  'in-progress': 'border-amber-400/40 text-amber-300',
+  'not-public': 'border-amber-400/40 text-amber-300',
+  'not-connected': 'border-amber-400/40 text-amber-300',
 }
 
 export default function Architecture() {
-  const inProgress = architectureNodes.filter((n) => n.status === 'in-progress')
+  const notPublic = architectureNodes.filter((n) => n.status === 'not-public' || n.status === 'not-connected')
 
   return (
     <div>
@@ -197,7 +200,7 @@ export default function Architecture() {
           </span>
         ))}
         <span className="text-xs">
-          {inProgress.length === 0 ? 'No stage is in progress.' : `${inProgress.length} stage(s) in progress.`}
+          {notPublic.length === 0 ? 'Every stage is public.' : `${notPublic.length} stage(s) not reachable from the internet.`}
         </span>
       </div>
 
@@ -207,8 +210,8 @@ export default function Architecture() {
       </div>
 
       <p className="mt-4 text-xs leading-relaxed text-muted">
-        Deployed means the stage runs on public infrastructure or in GitHub, checked for this site. Local only means it has
-        been run and verified on a local kind cluster and is not exposed publicly.
+        Deployed means the stage runs on public infrastructure or in GitHub. Local only means it has run on a local kind cluster
+        and is not always-on. Not public means it exists but cannot be reached from the internet yet.
       </p>
     </div>
   )

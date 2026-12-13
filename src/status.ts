@@ -1,14 +1,20 @@
-import type { Dashboard, ProjectStatus } from './types'
+import type { Dashboard, StatusLabel } from './types'
 
-export const statusClasses: Record<ProjectStatus['label'], string> = {
+export const statusClasses: Record<StatusLabel, string> = {
   Implemented: 'border-line text-muted',
   Tested: 'border-sky-400/40 text-sky-300',
-  Verified: 'border-violet-400/40 text-violet-300',
-  Deployed: 'border-emerald-400/40 text-emerald-300',
+  Live: 'border-emerald-400/40 text-emerald-300',
+  'Local only': 'border-sky-400/40 text-sky-300',
+  'Not public': 'border-amber-400/40 text-amber-300',
+  'Not connected': 'border-amber-400/40 text-amber-300',
 }
 
-// A dashboard is only called live when the stored check returned HTTP 200.
-export function dashboardState(dashboard: Dashboard | null): 'none' | 'live' | 'down' {
+export type DashboardState = 'none' | 'live' | 'not-connected' | 'down'
+
+// Live only when the stored check returned HTTP 200 and the page has backend data.
+// A 200 page with no data is "not connected", never "live".
+export function dashboardState(dashboard: Dashboard | null): DashboardState {
   if (!dashboard) return 'none'
-  return dashboard.httpStatus === 200 ? 'live' : 'down'
+  if (dashboard.httpStatus !== 200) return 'down'
+  return dashboard.connected ? 'live' : 'not-connected'
 }

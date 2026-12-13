@@ -21,10 +21,13 @@ const fixture: Project[] = [
     architecture: ['A', 'B'],
     statuses: [
       { label: 'Implemented', note: 'Code in repo' },
-      { label: 'Deployed', note: 'Running' },
+      { label: 'Live', note: 'Running' },
     ],
+    details: ['Detail one for the live fixture.'],
+    limits: ['Limit one for the live fixture.'],
     deployment: 'Deployed for the test.',
-    dashboard: { url: 'https://example.com/dash', checkedAt: '2026-12-13', httpStatus: 200 },
+    screenshot: null,
+    dashboard: { url: 'https://example.com/dash', checkedAt: '2026-12-13', httpStatus: 200, connected: true, shows: 'Fixture data' },
   },
   {
     id: 'down',
@@ -35,9 +38,12 @@ const fixture: Project[] = [
     summary: 'Summary for the down fixture.',
     stack: ['Prometheus'],
     architecture: ['X'],
-    statuses: [{ label: 'Verified', note: 'Checked locally' }],
+    statuses: [{ label: 'Local only', note: 'Checked locally' }],
+    details: [],
+    limits: [],
     deployment: 'Local only.',
-    dashboard: { url: 'https://example.com/broken', checkedAt: '2026-12-13', httpStatus: 503 },
+    screenshot: null,
+    dashboard: { url: 'https://example.com/broken', checkedAt: '2026-12-13', httpStatus: 503, connected: false, shows: 'Fixture' },
   },
   {
     id: 'none',
@@ -49,7 +55,10 @@ const fixture: Project[] = [
     stack: ['Helm'],
     architecture: ['Y'],
     statuses: [{ label: 'Implemented', note: 'Chart in repo' }],
+    details: [],
+    limits: [],
     deployment: 'Local only.',
+    screenshot: null,
     dashboard: null,
   },
 ]
@@ -73,12 +82,22 @@ describe('Projects list rendering', () => {
     }
   })
 
-  it('shows a live link only for the AWS dashboard in the real data', () => {
+  it('shows a live link only for the AWS and DevSecOps dashboards in the real data', () => {
     render(<Projects state={ready(realProjects)} onRetry={() => {}} />)
     const live = screen.getAllByRole('link', { name: /Live dashboard/ })
-    expect(live).toHaveLength(1)
-    expect(live[0]).toHaveAttribute('href', 'https://aws-infra-dashboard.vercel.app')
-    expect(screen.getAllByText('Dashboard: Not deployed yet')).toHaveLength(3)
+    expect(live).toHaveLength(2)
+    expect(live.map((a) => a.getAttribute('href'))).toEqual([
+      'https://aws-infra-dashboard.vercel.app',
+      'https://devsecops-dashboard.vercel.app',
+    ])
+    expect(screen.getAllByText('Dashboard: Not deployed yet')).toHaveLength(1)
+  })
+
+  it('does not present the SRE hosted page as live', () => {
+    render(<Projects state={ready(realProjects)} onRetry={() => {}} />)
+    const card = screen.getByRole('article', { name: 'SRE Observability Platform' })
+    expect(within(card).queryByRole('link', { name: /Live dashboard/ })).not.toBeInTheDocument()
+    expect(within(card).getByText('Hosted page: NOT CONNECTED')).toBeInTheDocument()
   })
 
   it('links each card to its project page anchor and repository', () => {
@@ -94,13 +113,13 @@ describe('Status labels', () => {
     render(<Projects state={ready(fixture)} onRetry={() => {}} />)
     const list = screen.getByRole('list', { name: 'Fixture live project status' })
     expect(within(list).getByText('Implemented')).toBeInTheDocument()
-    expect(within(list).getByText('Deployed')).toBeInTheDocument()
+    expect(within(list).getByText('Live')).toBeInTheDocument()
   })
 
-  it('uses the status label colour class for Deployed', () => {
+  it('uses the status label colour class for Live', () => {
     render(<Projects state={ready(fixture)} onRetry={() => {}} />)
     const list = screen.getByRole('list', { name: 'Fixture live project status' })
-    expect(within(list).getByText('Deployed').className).toContain('text-emerald-300')
+    expect(within(list).getByText('Live').className).toContain('text-emerald-300')
   })
 
   it('does not call a dashboard live when its check returned a non-200 status', () => {
@@ -154,8 +173,23 @@ describe('Project pages', () => {
 
   it('shows the honest dashboard state on each page', () => {
     render(<ProjectPages state={ready(realProjects)} onRetry={() => {}} />)
-    expect(screen.getAllByText('Dashboard: Not deployed yet')).toHaveLength(3)
-    expect(screen.getByRole('link', { name: /Live dashboard/ })).toBeInTheDocument()
+    expect(screen.getAllByText('Dashboard: Not deployed yet')).toHaveLength(1)
+    expect(screen.getAllByRole('link', { name: /Live dashboard/ })).toHaveLength(2)
+    expect(screen.getByText('Hosted page: NOT CONNECTED')).toBeInTheDocument()
+  })
+
+  it('gives each project its own details and limits', () => {
+    render(<ProjectPages state={ready(realProjects)} onRetry={() => {}} />)
+    for (const p of realProjects) {
+      const page = document.getElementById(`project-${p.id}`)!
+      expect(within(page).getByText(p.limits[0])).toBeInTheDocument()
+      expect(within(page).getByText(p.details[0])).toBeInTheDocument()
+    }
+  })
+
+  it('shows a screenshot only for projects that have one', () => {
+    render(<ProjectPages state={ready(realProjects)} onRetry={() => {}} />)
+    expect(document.querySelectorAll('article img')).toHaveLength(3)
   })
 
   it('shows loading and error states', () => {

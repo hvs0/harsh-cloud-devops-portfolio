@@ -26,6 +26,13 @@ function ProjectPage({ project }: { project: Project }) {
             </div>
             <p className="mt-5 leading-relaxed text-muted">{project.summary}</p>
 
+            <h4 className="mt-8 font-mono text-xs uppercase tracking-wider text-muted">What it does</h4>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted">
+              {project.details.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+
             <h4 className="mt-8 font-mono text-xs uppercase tracking-wider text-muted">Architecture</h4>
             <ol className="mt-3 flex flex-wrap items-center gap-1.5 font-mono text-xs text-ink" aria-label="Architecture">
               {project.architecture.map((node, i) => (
@@ -69,11 +76,36 @@ function ProjectPage({ project }: { project: Project }) {
             </div>
 
             <div>
+              <h4 className="font-mono text-xs uppercase tracking-wider text-muted">Limits</h4>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted">
+                {project.limits.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
               <h4 className="font-mono text-xs uppercase tracking-wider text-muted">Dashboard</h4>
               <div className="mt-3">
                 <DashboardStatus dashboard={project.dashboard} />
               </div>
             </div>
+
+            {project.screenshot && (
+              <figure className="overflow-hidden rounded-md border border-line bg-canvas">
+                <img
+                  src={`${import.meta.env.BASE_URL}${project.screenshot.src}`}
+                  alt={project.screenshot.alt}
+                  width={1280}
+                  height={800}
+                  loading="lazy"
+                  className="block h-auto w-full"
+                />
+                <figcaption className="border-t border-line px-3 py-2 text-xs text-muted">
+                  {project.screenshot.caption}
+                </figcaption>
+              </figure>
+            )}
 
             <div className="mt-auto border-t border-line pt-5">
               <a
