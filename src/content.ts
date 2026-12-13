@@ -1,43 +1,35 @@
 export const GITHUB_URL = 'https://github.com/hvs0'
 
-export const architectureStages = [
-  {
-    title: 'Code',
-    detail: 'Application and infrastructure code live in four Git repositories.',
-    project: 'All repos',
-    environment: 'GitHub',
-  },
-  {
-    title: 'Security gates',
-    detail: 'GitHub Actions runs gitleaks, bandit, pip-audit, Checkov and Trivy. A failing gate fails the build.',
-    project: 'DevSecOps',
-    environment: 'GitHub Actions',
-  },
-  {
-    title: 'Provision',
-    detail: 'Terraform creates the VPC, EC2 instance, IAM role and ECR repository. Ansible configures the instance and runs the API container.',
-    project: 'AWS Infrastructure',
-    environment: 'AWS (deployed)',
-  },
-  {
-    title: 'Deploy',
-    detail: 'Helm chart synced by ArgoCD from Git to the cluster.',
-    project: 'Kubernetes & GitOps',
-    environment: 'kind (local)',
-  },
-  {
-    title: 'Observe',
-    detail: 'Prometheus scrapes metrics and evaluates SLO alert rules. Loki collects logs. Grafana dashboards are provisioned from code.',
-    project: 'SRE Observability',
-    environment: 'kind (local)',
-  },
-  {
-    title: 'Incident drill',
-    detail: 'A scripted outage drill checks that the alerting fires when the service is down.',
-    project: 'SRE Observability',
-    environment: 'kind (local)',
-  },
+export type StageStatus = 'deployed' | 'local' | 'in-progress'
+
+export interface DiagramNode {
+  id: string
+  lane: 'delivery' | 'gitops'
+  title: string
+  sub: string
+  status: StageStatus
+}
+
+// Status values are taken from the repositories and from a read-only AWS check
+// (EC2 instance running, ECR repository and Lambda function present in ap-southeast-1).
+// Anything not verified on public infrastructure is marked local only.
+export const architectureNodes: readonly DiagramNode[] = [
+  { id: 'github', lane: 'delivery', title: 'GitHub', sub: '4 repositories', status: 'deployed' },
+  { id: 'actions', lane: 'delivery', title: 'GitHub Actions', sub: '5 security gates', status: 'deployed' },
+  { id: 'iac', lane: 'delivery', title: 'Terraform + Ansible', sub: 'VPC, EC2, IAM, ECR', status: 'deployed' },
+  { id: 'aws', lane: 'delivery', title: 'AWS', sub: 'EC2, ECR, Lambda', status: 'deployed' },
+  { id: 'dashboard', lane: 'delivery', title: 'AWS dashboard', sub: 'HTTP 200 on 2026-12-13', status: 'deployed' },
+  { id: 'git', lane: 'gitops', title: 'Git (Helm chart)', sub: 'source of truth', status: 'local' },
+  { id: 'argocd', lane: 'gitops', title: 'ArgoCD', sub: 'syncs the cluster from Git', status: 'local' },
+  { id: 'kind', lane: 'gitops', title: 'Kubernetes (kind)', sub: 'local cluster only', status: 'local' },
+  { id: 'observability', lane: 'gitops', title: 'Observability', sub: 'Prometheus, Grafana, Loki', status: 'local' },
 ] as const
+
+export const statusLabels: Record<StageStatus, string> = {
+  deployed: 'Deployed',
+  local: 'Local only',
+  'in-progress': 'In progress',
+}
 
 export const highlights = [
   {
