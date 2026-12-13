@@ -1,5 +1,21 @@
 # harsh-cloud-devops-portfolio
 
+## Hosted site and dashboards
+
+- **Portfolio site:** https://d2djn9rm8pmdu5.cloudfront.net/ (CloudFront in front of a private S3 bucket). Checked HTTP 200 on 14 Dec 2026.
+- **AWS inventory dashboard:** https://aws-infra-dashboard.vercel.app (HTTP 200). Read-only view of the AWS inventory.
+- **DevSecOps results dashboard:** https://devsecops-dashboard.vercel.app (HTTP 200). Read-only view of the security gate results.
+- **SRE dashboard:** https://sre-dashboard-blond.vercel.app (HTTP 200). Shows NOT CONNECTED unless the local monitoring collector is running. It is not always-on.
+
+## What it does
+
+A portfolio site that presents the four project repositories and states each project's status honestly, including what is not deployed.
+
+## Technologies
+
+React, TypeScript, Vite, Tailwind CSS, Lucide icons, Vitest with Testing Library, Playwright end-to-end tests, CloudFront, S3.
+
+
 Central portfolio site for Harsh (hvs0). It links the four independent project repositories and shows their status honestly.
 
 Stack: React, TypeScript, Vite, Tailwind CSS, Lucide icons. Tests: Vitest with Testing Library, and Playwright.
