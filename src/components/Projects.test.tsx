@@ -73,12 +73,12 @@ describe('Projects list rendering', () => {
     }
   })
 
-  it('shows a live link only for the AWS dashboard in the real data', () => {
+  it('shows two verified dashboard links and the SRE preview', () => {
     render(<Projects state={ready(realProjects)} onRetry={() => {}} />)
-    const live = screen.getAllByRole('link', { name: /Live dashboard/ })
-    expect(live).toHaveLength(1)
+    const live = screen.getAllByRole('link', { name: /View dashboard/ })
+    expect(live).toHaveLength(2)
     expect(live[0]).toHaveAttribute('href', 'https://aws-infra-dashboard.vercel.app')
-    expect(screen.getAllByText('Dashboard: Not deployed yet')).toHaveLength(3)
+    expect(screen.getByRole('link', { name: /Dashboard preview/ })).toHaveAttribute('href', 'https://sre-dashboard-blond.vercel.app')
   })
 
   it('links each card to its project page anchor and repository', () => {
@@ -106,15 +106,15 @@ describe('Status labels', () => {
   it('does not call a dashboard live when its check returned a non-200 status', () => {
     render(<Projects state={ready(fixture)} onRetry={() => {}} />)
     const card = screen.getByRole('article', { name: 'Fixture down project' })
-    expect(within(card).queryByRole('link', { name: /Live dashboard/ })).not.toBeInTheDocument()
-    expect(within(card).getByText('Dashboard returned HTTP 503 on 2026-12-13')).toBeInTheDocument()
+    expect(within(card).queryByRole('link', { name: /View dashboard/ })).not.toBeInTheDocument()
+    expect(within(card).queryByRole('link', { name: /Dashboard preview/ })).not.toBeInTheDocument()
   })
 
-  it('shows Not deployed yet and no live link when there is no dashboard', () => {
+  it('omits dashboard links when there is no dashboard', () => {
     render(<Projects state={ready(fixture)} onRetry={() => {}} />)
     const card = screen.getByRole('article', { name: 'Fixture no dashboard' })
-    expect(within(card).getByText('Dashboard: Not deployed yet')).toBeInTheDocument()
-    expect(within(card).queryByRole('link', { name: /Live dashboard/ })).not.toBeInTheDocument()
+    expect(within(card).queryByRole('link', { name: /Dashboard preview/ })).not.toBeInTheDocument()
+    expect(within(card).queryByRole('link', { name: /View dashboard/ })).not.toBeInTheDocument()
   })
 })
 
@@ -154,8 +154,8 @@ describe('Project pages', () => {
 
   it('shows the honest dashboard state on each page', () => {
     render(<ProjectPages state={ready(realProjects)} onRetry={() => {}} />)
-    expect(screen.getAllByText('Dashboard: Not deployed yet')).toHaveLength(3)
-    expect(screen.getByRole('link', { name: /Live dashboard/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Dashboard preview/ })).toHaveAttribute('href', 'https://sre-dashboard-blond.vercel.app')
+    expect(screen.getAllByRole('link', { name: /View dashboard/ })).toHaveLength(2)
   })
 
   it('shows loading and error states', () => {

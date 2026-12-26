@@ -7,8 +7,8 @@ export const statusClasses: Record<ProjectStatus['label'], string> = {
   Deployed: 'border-emerald-400/40 text-emerald-300',
 }
 
-// A dashboard is only called live when the stored check returned HTTP 200.
-export function dashboardState(dashboard: Dashboard | null): 'none' | 'live' | 'down' {
+// Distinguish a hosted interface from a dashboard with a data source.
+export function dashboardState(dashboard: Dashboard | null): 'none' | 'live' | 'preview' | 'down' {
   if (!dashboard) return 'none'
-  return dashboard.httpStatus === 200 ? 'live' : 'down'
+  return dashboard.httpStatus !== 200 ? 'down' : dashboard.connected === false ? 'preview' : 'live'
 }

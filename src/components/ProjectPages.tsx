@@ -1,7 +1,7 @@
 import { ArrowRight, GitBranch } from 'lucide-react'
 import type { Project } from '../types'
 import type { ProjectsState } from '../useProjects'
-import { statusClasses } from '../status'
+import { dashboardState, statusClasses } from '../status'
 import DashboardStatus from './DashboardStatus'
 import { accentClasses, iconMap } from './Projects'
 import { EmptyPanel, ErrorPanel, LoadingGrid } from './ProjectsState'
@@ -26,6 +26,14 @@ function ProjectPage({ project }: { project: Project }) {
             </div>
             <p className="mt-5 leading-relaxed text-muted">{project.summary}</p>
 
+            {project.details?.length ? (
+              <div className="mt-8">
+                <h4 className="font-mono text-xs uppercase tracking-wider text-muted">What it demonstrates</h4>
+                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted">
+                  {project.details.map((detail) => <li key={detail}>{detail}</li>)}
+                </ul>
+              </div>
+            ) : null}
             <h4 className="mt-8 font-mono text-xs uppercase tracking-wider text-muted">Architecture</h4>
             <ol className="mt-3 flex flex-wrap items-center gap-1.5 font-mono text-xs text-ink" aria-label="Architecture">
               {project.architecture.map((node, i) => (
@@ -68,12 +76,12 @@ function ProjectPage({ project }: { project: Project }) {
               <p className="mt-3 text-sm leading-relaxed text-muted">{project.deployment}</p>
             </div>
 
-            <div>
+            {project.dashboard && dashboardState(project.dashboard) !== "down" && <div>
               <h4 className="font-mono text-xs uppercase tracking-wider text-muted">Dashboard</h4>
               <div className="mt-3">
                 <DashboardStatus dashboard={project.dashboard} />
               </div>
-            </div>
+            </div>}
 
             <div className="mt-auto border-t border-line pt-5">
               <a

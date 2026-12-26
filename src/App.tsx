@@ -48,7 +48,7 @@ export default function App() {
   const projectsState = useProjects(reloadKey)
   const retry = () => setReloadKey((k) => k + 1)
   const checkedDashboards =
-    projectsState.status === 'ready' ? projectsState.projects.filter((p) => dashboardState(p.dashboard) === 'live') : []
+    projectsState.status === 'ready' ? projectsState.projects.filter((p) => ['live', 'preview'].includes(dashboardState(p.dashboard))) : []
 
   return (
     <div className="min-h-screen">
@@ -107,12 +107,12 @@ export default function App() {
                 <div>
                   <dt className="font-semibold text-emerald-300">Deployed</dt>
                   <dd className="mt-1 leading-relaxed text-muted">
-                    AWS EC2 instance, ECR repository and Lambda inventory API in ap-southeast-1. GitHub Actions gates run on
+                    AWS infrastructure, ECR repository and Lambda inventory API in ap-southeast-1. GitHub Actions gates run on
                     each change.
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-semibold text-sky-300">Local only</dt>
+                  <dt className="font-semibold text-sky-300">Local lab</dt>
                   <dd className="mt-1 leading-relaxed text-muted">
                     Kubernetes (kind), ArgoCD, Prometheus, Grafana and Loki. Verified on a local kind cluster.
                   </dd>
@@ -121,8 +121,8 @@ export default function App() {
                   <dt className="font-semibold text-ink">Public dashboards</dt>
                   <dd className="mt-1 leading-relaxed text-muted">
                     {checkedDashboards.length > 0
-                      ? `${checkedDashboards.length} live (HTTP 200 on the last check). The others are not deployed yet.`
-                      : 'None confirmed live. Each project page states its dashboard status.'}
+                      ? `${checkedDashboards.length} hosted dashboard interfaces checked.`
+                      : 'See the project repositories for implementation details.'}
                   </dd>
                 </div>
               </dl>
@@ -137,8 +137,8 @@ export default function App() {
         <Section
           id="projects"
           eyebrow="01 · Projects"
-          title="Four projects, stated as they are"
-          intro="Each project lives in its own repository. Status labels are the ones recorded for each project; a dashboard is shown as live only when its last check returned HTTP 200."
+          title="Four engineering projects"
+          intro="Each project has an independent repository, verified implementation evidence and hosted examples where applicable."
         >
           <Projects state={projectsState} onRetry={retry} />
         </Section>
@@ -147,7 +147,7 @@ export default function App() {
           id="project-pages"
           eyebrow="02 · Project pages"
           title="Project details"
-          intro="Architecture, stack, status and dashboard state for each project. Where a project has no public dashboard, it says Not deployed yet."
+          intro="Architecture, stack, implementation highlights and project demonstrations."
         >
           <ProjectPages state={projectsState} onRetry={retry} />
         </Section>
@@ -195,7 +195,7 @@ export default function App() {
           id="proof"
           eyebrow="06 · Proof"
           title="Repositories and checked links"
-          intro="Source repositories, and the one dashboard link checked for this site. Screenshots of this page are in the repository's docs folder."
+          intro="Source repositories and hosted dashboard interfaces. Screenshots of this page are in the repository's docs folder."
         >
           {projectsState.status === 'ready' ? (
             <ul className="divide-y divide-line rounded-lg border border-line bg-panel">
@@ -206,9 +206,9 @@ export default function App() {
                     <a className="text-accent hover:underline" href={p.repo} target="_blank" rel="noopener noreferrer">
                       Repository
                     </a>
-                    {dashboardState(p.dashboard) === 'live' && p.dashboard && (
+                    {['live', 'preview'].includes(dashboardState(p.dashboard)) && p.dashboard && (
                       <a className="text-accent hover:underline" href={p.dashboard.url} target="_blank" rel="noopener noreferrer">
-                        Live dashboard (HTTP {p.dashboard.httpStatus})
+                        {dashboardState(p.dashboard) === 'preview' ? 'Dashboard preview' : 'View dashboard'}
                       </a>
                     )}
                   </span>

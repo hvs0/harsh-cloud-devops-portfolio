@@ -9,6 +9,8 @@ export interface Dashboard {
   url: string
   checkedAt: string
   httpStatus: number
+  connected?: boolean
+  shows?: string
 }
 
 export interface Project {
@@ -22,6 +24,7 @@ export interface Project {
   architecture: string[]
   statuses: ProjectStatus[]
   deployment: string
+  details?: string[]
   dashboard: Dashboard | null
 }
 

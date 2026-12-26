@@ -18,16 +18,16 @@ export const architectureNodes: readonly DiagramNode[] = [
   { id: 'actions', lane: 'delivery', title: 'GitHub Actions', sub: '5 security gates', status: 'deployed' },
   { id: 'iac', lane: 'delivery', title: 'Terraform + Ansible', sub: 'VPC, EC2, IAM, ECR', status: 'deployed' },
   { id: 'aws', lane: 'delivery', title: 'AWS', sub: 'EC2, ECR, Lambda', status: 'deployed' },
-  { id: 'dashboard', lane: 'delivery', title: 'AWS dashboard', sub: 'HTTP 200 on 2026-12-13', status: 'deployed' },
+  { id: 'dashboard', lane: 'delivery', title: 'AWS dashboard', sub: 'HTTP 200 on 2026-12-26', status: 'deployed' },
   { id: 'git', lane: 'gitops', title: 'Git (Helm chart)', sub: 'source of truth', status: 'local' },
   { id: 'argocd', lane: 'gitops', title: 'ArgoCD', sub: 'syncs the cluster from Git', status: 'local' },
-  { id: 'kind', lane: 'gitops', title: 'Kubernetes (kind)', sub: 'local cluster only', status: 'local' },
+  { id: 'kind', lane: 'gitops', title: 'Kubernetes (kind)', sub: 'local lab cluster', status: 'local' },
   { id: 'observability', lane: 'gitops', title: 'Observability', sub: 'Prometheus, Grafana, Loki', status: 'local' },
 ] as const
 
 export const statusLabels: Record<StageStatus, string> = {
   deployed: 'Deployed',
-  local: 'Local only',
+  local: 'Local lab',
   'in-progress': 'In progress',
 }
 
@@ -42,7 +42,7 @@ export const highlights = [
   },
   {
     title: 'CI/CD',
-    body: 'A GitHub Actions pipeline runs five security gates on each change. All five pass on main.',
+    body: 'A GitHub Actions pipeline runs five security gates on each change. A successful workflow on main was verified.',
   },
   {
     title: 'Observability',
