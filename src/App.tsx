@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react'
-import { ArrowDown, ArrowUpRight, Code2, GitBranch } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { ArrowDown, ArrowUpRight, Code2, GitBranch, Moon, Sun, Cloud, Boxes, Activity, ShieldCheck } from 'lucide-react'
 import { GITHUB_URL, highlights, skillGroups } from './content'
 import { dashboardState } from './status'
 import { useProjects } from './useProjects'
@@ -30,14 +30,14 @@ function Section({
   children: ReactNode
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-32 border-t border-line py-20 sm:scroll-mt-24">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">{eyebrow}</p>
+    <section id={id} aria-labelledby={`${id}-title`} className="section-shell scroll-mt-32 border-t border-line py-14 sm:py-18 sm:scroll-mt-24">
+      <div className="portfolio-container mx-auto max-w-6xl px-5 sm:px-6">
+        <p className="section-kicker font-mono text-xs uppercase tracking-[0.14em] text-accent">{eyebrow}</p>
         <h2 id={`${id}-title`} className="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
           {title}
         </h2>
         {intro && <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted">{intro}</p>}
-        <div className="mt-12">{children}</div>
+        <div className="mt-8">{children}</div>
       </div>
     </section>
   )
@@ -45,6 +45,13 @@ function Section({
 
 export default function App() {
   const [reloadKey, setReloadKey] = useState(0)
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try { return localStorage.getItem('hvs0-portfolio-theme') === 'light' ? 'light' : 'dark' } catch { return 'dark' }
+  })
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try { localStorage.setItem('hvs0-portfolio-theme', theme) } catch { /* appearance only */ }
+  }, [theme])
   const projectsState = useProjects(reloadKey)
   const retry = () => setReloadKey((k) => k + 1)
   const checkedDashboards =
@@ -52,93 +59,68 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-line bg-canvas/90 backdrop-blur supports-[backdrop-filter]:bg-canvas/75">
-        <nav className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6" aria-label="Main">
-          <a href="#top" className="font-mono text-sm font-semibold text-ink">
-            hvs0<span className="text-accent">.</span>portfolio
+      <a href="#top" className="skip-link">Skip to content</a>
+      <header className="portfolio-header sticky top-0 z-20 border-b border-line">
+        <nav className="portfolio-nav mx-auto max-w-6xl px-5 sm:px-6" aria-label="Main">
+          <a href="#top" className="portfolio-brand font-mono" aria-label="Harsh portfolio home">
+            <span className="brand-mark" aria-hidden="true">H<span>.</span></span>
+            <span>harsh<span className="text-accent"> / </span>portfolio</span>
           </a>
-          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+          <ul className="nav-links text-sm text-muted">
             {navItems.map((item) => (
-              <li key={item.href}>
-                <a className="transition hover:text-ink" href={item.href}>
-                  {item.label}
-                </a>
-              </li>
+              <li key={item.href}><a className="transition hover:text-ink" href={item.href}>{item.label}</a></li>
             ))}
           </ul>
+          <button type="button" className="theme-toggle" aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+            {theme === 'dark' ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
+          </button>
         </nav>
       </header>
 
-      <main id="top">
-        <section className="mx-auto max-w-6xl px-5 pb-20 pt-16 sm:px-6 sm:pt-24" aria-labelledby="hero-title">
-          <div className="grid gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
-            <div>
-              <p className="font-mono text-sm text-accent">Cloud / DevOps / SRE / Platform Engineering</p>
-              <h1 id="hero-title" className="mt-4 text-5xl font-bold tracking-tight text-ink sm:text-7xl">
-                Harsh
-              </h1>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl">
-                I build infrastructure as code, GitOps delivery, security gates and observability for cloud services.
-                Four linked projects, each in its own repository, show how the pieces fit together.
-              </p>
-              <div className="mt-10 flex flex-wrap gap-3">
-                <a
-                  href="#projects"
-                  className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-canvas transition hover:bg-sky-300"
-                >
-                  Explore projects <ArrowDown size={16} aria-hidden="true" />
-                </a>
-                <a
-                  href={GITHUB_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-md border border-line px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-accent hover:text-accent"
-                >
-                  <Code2 size={16} aria-hidden="true" /> GitHub profile <ArrowUpRight size={14} aria-hidden="true" />
-                </a>
+      <main id="top" tabIndex={-1}>
+        <section className="hero-shell" aria-labelledby="hero-title">
+          <div className="mx-auto max-w-6xl px-5 sm:px-6">
+            <div className="hero-grid">
+              <div>
+                <p className="hero-kicker font-mono"><span className="kicker-dot" aria-hidden="true" /> Harsh · hvs0 / Engineering portfolio</p>
+                <h1 id="hero-title" className="hero-title">Cloud systems<span>.</span><br/>Built with intent.</h1>
+                <p className="hero-role">Cloud · DevOps · SRE · Platform Engineering</p>
+                <p className="hero-copy">I build infrastructure as code, GitOps delivery, security gates and observability for cloud services. Explore the implementation, architecture and recorded proof behind four independent projects.</p>
+                <div className="hero-actions">
+                  <a href="#projects" className="action-primary">Explore projects <ArrowDown size={16} aria-hidden="true" /></a>
+                  <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="action-secondary"><Code2 size={17} aria-hidden="true" /> GitHub profile <ArrowUpRight size={15} aria-hidden="true" /></a>
+                </div>
+                <div className="hero-meta" aria-label="Portfolio technology areas">
+                  <span><Cloud size={15} aria-hidden="true" /> AWS &amp; IaC</span><span><Boxes size={15} aria-hidden="true" /> Kubernetes</span><span><ShieldCheck size={15} aria-hidden="true" /> DevSecOps</span><span><Activity size={15} aria-hidden="true" /> SRE</span>
+                </div>
               </div>
+              <aside aria-labelledby="where-title" className="evidence-card">
+                <div className="evidence-top"><div><p className="font-mono text-xs text-muted">RECORDED IMPLEMENTATION</p><h2 id="where-title">Where things run</h2></div><span className="evidence-tag">Evidence, not telemetry</span></div>
+                <dl className="evidence-metrics">
+                  <div><dt>Project repositories</dt><dd>{projectsState.status === 'ready' ? projectsState.projects.length : '—'}</dd></div>
+                  <div><dt>Hosted interfaces checked</dt><dd>{projectsState.status === 'ready' ? checkedDashboards.length : '—'}</dd></div>
+                </dl>
+                <dl className="evidence-lanes">
+                  <div><span className="evidence-icon"><Cloud size={22} aria-hidden="true" /></span><div><dt>Deployed evidence</dt><dd>AWS infrastructure, ECR and Lambda inventory API in ap-southeast-1; GitHub Actions gates.</dd></div></div>
+                  <div><span className="evidence-icon local"><Boxes size={22} aria-hidden="true" /></span><div><dt>Local lab evidence</dt><dd>Kubernetes (kind), ArgoCD, Prometheus, Grafana and Loki, verified locally.</dd></div></div>
+                </dl>
+                <a href="#proof" className="evidence-link">Inspect repositories &amp; checked links <ArrowUpRight size={15} aria-hidden="true" /></a>
+                <p className="evidence-note">The dashboard connection and HTTP dates below are recorded checks, not live health guarantees.</p>
+              </aside>
             </div>
-
-            <aside aria-labelledby="where-title" className="rounded-lg border border-line bg-panel p-6">
-              <h2 id="where-title" className="font-mono text-xs uppercase tracking-wider text-muted">
-                Where things run
-              </h2>
-              <dl className="mt-5 space-y-5 text-sm">
-                <div>
-                  <dt className="font-semibold text-emerald-300">Deployed</dt>
-                  <dd className="mt-1 leading-relaxed text-muted">
-                    AWS infrastructure, ECR repository and Lambda inventory API in ap-southeast-1. GitHub Actions gates run on
-                    each change.
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-sky-300">Local lab</dt>
-                  <dd className="mt-1 leading-relaxed text-muted">
-                    Kubernetes (kind), ArgoCD, Prometheus, Grafana and Loki. Verified on a local kind cluster.
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-ink">Public dashboards</dt>
-                  <dd className="mt-1 leading-relaxed text-muted">
-                    {checkedDashboards.length > 0
-                      ? `${checkedDashboards.length} hosted dashboard interfaces checked.`
-                      : 'See the project repositories for implementation details.'}
-                  </dd>
-                </div>
-              </dl>
-            </aside>
+            <div className="delivery-strip" aria-label="Engineering toolchain">
+              <span className="delivery-title font-mono">ENGINEERING TOOLCHAIN</span>
+              {['Code','Security gates','Terraform + Ansible','ArgoCD','Observability','Outage drill'].map((label, i) => <span className="delivery-step" key={label}>{i > 0 && <span aria-hidden="true">·</span>}{label}</span>)}
+            </div>
           </div>
-
-          <pre className="mt-14 overflow-x-auto rounded-lg border border-line bg-panel p-5 font-mono text-xs leading-6 text-muted sm:text-sm">
-            <span className="text-accent">$</span> code {'->'} security gates {'->'} terraform + ansible {'->'} argocd {'->'} prometheus / grafana / loki {'->'} outage drill
-          </pre>
         </section>
 
         <Section
           id="projects"
           eyebrow="01 · Projects"
-          title="Four engineering projects"
-          intro="Each project has an independent repository, verified implementation evidence and hosted examples where applicable."
+          title="Selected engineering projects"
+          intro="Four independent repositories — inspect the implementation, recorded outcomes and hosted interfaces where available."
         >
           <Projects state={projectsState} onRetry={retry} />
         </Section>
@@ -146,7 +128,7 @@ export default function App() {
         <Section
           id="project-pages"
           eyebrow="02 · Project pages"
-          title="Project details"
+          title="Inside the systems"
           intro="Architecture, stack, implementation highlights and project demonstrations."
         >
           <ProjectPages state={projectsState} onRetry={retry} />
@@ -161,10 +143,10 @@ export default function App() {
           <Architecture />
         </Section>
 
-        <Section id="highlights" eyebrow="04 · Highlights" title="Engineering highlights" intro="What the repositories implement, and nothing beyond that.">
+        <Section id="highlights" eyebrow="04 · Highlights" title="Engineering decisions" intro="Design choices backed by the project implementations and recorded verification.">
           <dl className="grid gap-5 md:grid-cols-2">
             {highlights.map((h) => (
-              <div key={h.title} className="rounded-lg border border-line bg-panel p-6">
+              <div key={h.title} className="surface-card rounded-lg border border-line bg-panel p-6">
                 <dt className="flex items-center gap-2 font-semibold text-ink">
                   <GitBranch size={15} className="text-accent" aria-hidden="true" /> {h.title}
                 </dt>
@@ -177,11 +159,11 @@ export default function App() {
         <Section id="skills" eyebrow="05 · Skills" title="Technical skills" intro="Only technologies used in these repositories.">
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {skillGroups.map((group) => (
-              <div key={group.category} className="rounded-lg border border-line bg-panel p-6">
+              <div key={group.category} className="surface-card rounded-lg border border-line bg-panel p-6">
                 <h3 className="font-mono text-xs uppercase tracking-wider text-muted">{group.category}</h3>
                 <ul className="mt-4 flex flex-wrap gap-1.5">
                   {group.items.map((item) => (
-                    <li key={item} className="rounded border border-line bg-canvas px-2 py-1 text-xs text-ink">
+                    <li key={item} className="skill-chip rounded border border-line bg-canvas px-2 py-1 text-xs text-ink">
                       {item}
                     </li>
                   ))}
@@ -228,7 +210,7 @@ export default function App() {
         </Section>
       </main>
 
-      <footer className="border-t border-line py-10">
+      <footer className="portfolio-footer border-t border-line py-10">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 text-sm text-muted sm:px-6">
           <span>Harsh (hvs0)</span>
           <a className="hover:text-ink" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">

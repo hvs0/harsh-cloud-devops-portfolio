@@ -10,5 +10,5 @@ export const statusClasses: Record<ProjectStatus['label'], string> = {
 // Distinguish a hosted interface from a dashboard with a data source.
 export function dashboardState(dashboard: Dashboard | null): 'none' | 'live' | 'preview' | 'down' {
   if (!dashboard) return 'none'
-  return dashboard.httpStatus !== 200 ? 'down' : dashboard.connected === false ? 'preview' : 'live'
+  return dashboard.httpStatus !== 200 ? 'down' : dashboard.connected === true ? 'live' : 'preview'
 }

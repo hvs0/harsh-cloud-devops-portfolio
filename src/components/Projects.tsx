@@ -21,23 +21,23 @@ function ProjectCard({ project }: { project: Project }) {
   return (
     <article
       aria-labelledby={`card-${project.id}`}
-      className="group relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-panel transition hover:border-accent/50"
+      className="project-card group relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-panel transition hover:border-accent/50"
     >
       <div className={`h-1 w-full ${accent.bar}`} />
-      <div className="flex flex-1 flex-col gap-5 p-6">
+      <div className="flex flex-1 flex-col gap-5 p-6 sm:p-7">
         <div className="flex items-start gap-4">
           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${accent.icon}`}>
             <Icon size={20} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h3 id={`card-${project.id}`} className="text-lg font-semibold leading-snug text-ink">
+            <h3 id={`card-${project.id}`} className="text-xl font-semibold leading-snug text-ink">
               {project.name}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-muted">{project.summary}</p>
           </div>
         </div>
 
-        <ul className="flex flex-wrap gap-1.5" aria-label={`${project.name} status`}>
+        <ul className="project-stack flex flex-wrap gap-1.5" aria-label={`${project.name} status`}>
           {project.statuses.map((s) => (
             <li key={s.label} className={`rounded border px-2 py-0.5 font-mono text-xs ${statusClasses[s.label]}`}>
               {s.label}
@@ -45,6 +45,10 @@ function ProjectCard({ project }: { project: Project }) {
           ))}
         </ul>
 
+        <ul className="flex flex-wrap gap-1.5" aria-label={`${project.name} stack preview`}>
+          {project.stack.slice(0,4).map(tech => <li className="skill-chip" key={tech}>{tech}</li>)}
+          {project.stack.length > 4 && <li className="skill-chip">+{project.stack.length - 4} more</li>}
+        </ul>
         <div className="mt-auto flex flex-col gap-4 border-t border-line pt-4">
           <DashboardStatus dashboard={project.dashboard} />
           <div className="flex flex-wrap gap-4 text-sm">

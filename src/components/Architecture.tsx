@@ -59,9 +59,9 @@ function Node({ placed, width, height, textX }: { placed: Placed; width: number;
   )
 }
 
-const arrowDefs = (
+const arrowDefs = (id: string) => (
   <defs>
-    <marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#8d97a6" />
     </marker>
   </defs>
@@ -92,7 +92,7 @@ function DesktopDiagram() {
         Delivery lane: GitHub, GitHub Actions security gates, Terraform and Ansible, AWS EC2 ECR and Lambda, and the AWS
         dashboard. GitOps lane: Git, ArgoCD, Kubernetes on kind, and Prometheus, Grafana and Loki. Each stage shows its status.
       </desc>
-      {arrowDefs}
+      {arrowDefs('arch-arrow-desktop')}
       <text x={12} y={36} fill="#8d97a6" fontSize={12} letterSpacing="0.12em">
         DELIVERY · SOURCE TO AWS
       </text>
@@ -108,7 +108,7 @@ function DesktopDiagram() {
           y2={b.y + DESK.h / 2}
           stroke="#8d97a6"
           strokeWidth={1.5}
-          markerEnd="url(#arch-arrow)"
+          markerEnd="url(#arch-arrow-desktop)"
         />
       ))}
       <line
@@ -119,7 +119,7 @@ function DesktopDiagram() {
         stroke="#8d97a6"
         strokeWidth={1.5}
         strokeDasharray="5 4"
-        markerEnd="url(#arch-arrow)"
+        markerEnd="url(#arch-arrow-desktop)"
       />
       <text x={gx + 10} y={192} fill="#8d97a6" fontSize={11}>
         git sync
@@ -151,7 +151,7 @@ function MobileDiagram() {
         The same stages as the wide diagram, stacked top to bottom: the delivery lane first, then the GitOps lane. Each stage
         shows its status.
       </desc>
-      {arrowDefs}
+      {arrowDefs('arch-arrow-mobile')}
       <text x={MOB.x} y={20} fill="#8d97a6" fontSize={12} letterSpacing="0.12em">
         DELIVERY · SOURCE TO AWS
       </text>
@@ -167,7 +167,7 @@ function MobileDiagram() {
           y2={b.y}
           stroke="#8d97a6"
           strokeWidth={1.5}
-          markerEnd="url(#arch-arrow)"
+          markerEnd="url(#arch-arrow-mobile)"
         />
       ))}
       {placed.map((p) => (
@@ -197,7 +197,7 @@ export default function Architecture() {
           </span>
         ))}
         <span className="text-xs">
-          {inProgress.length === 0 ? 'No stage is in progress.' : `${inProgress.length} stage(s) in progress.`}
+          {inProgress.length === 0 ? 'No stage is marked in progress in the recorded evidence.' : `${inProgress.length} stage(s) in progress.`}
         </span>
       </div>
 
@@ -207,8 +207,7 @@ export default function Architecture() {
       </div>
 
       <p className="mt-4 text-xs leading-relaxed text-muted">
-        Deployed means the stage runs on public infrastructure or in GitHub, checked for this site. Local only means it has
-        been run and verified on a local kind cluster and is not exposed publicly.
+        Deployed describes the recorded public infrastructure or GitHub evidence; it is not live telemetry. Local lab describes the recorded verification on a local kind cluster and is not exposed publicly.
       </p>
     </div>
   )
