@@ -1,0 +1,31 @@
+import {expect,test} from '@playwright/test'
+
+test('responsive presentation keeps real proof accessible, theme works and no horizontal overflow',async({page})=>{
+ for(const width of [320,390,768,1440]){
+  await page.setViewportSize({width,height:900})
+  await page.goto('/',{waitUntil:'networkidle'})
+  await expect(page.locator('article[id^="project-"]')).toHaveCount(4)
+  await expect(page.getByRole('heading',{level:1})).toContainText('Cloud systems.')
+  const fits=await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)
+  expect(fits,`viewport ${width}`).toBeTruthy()
+  await expect(page.getByRole('link',{name:/Dashboard preview/}).first()).toContainText('NOT CONNECTED')
+  const noDashboard=page.locator('article#project-gitops').getByText(/No public dashboard/)
+  await expect(noDashboard).toBeVisible()
+ }
+ await page.keyboard.press('Tab')
+ await expect(page.getByRole('link',{name:'Skip to content'})).toBeFocused()
+ const light=page.getByRole('button',{name:'Switch to light theme'})
+ await light.click()
+ await expect(page.locator('html')).toHaveAttribute('data-theme','light')
+ await page.reload({waitUntil:'networkidle'})
+ await expect(page.locator('html')).toHaveAttribute('data-theme','light')
+ await page.getByRole('button',{name:'Switch to dark theme'}).click()
+ await expect(page.locator('html')).toHaveAttribute('data-theme','dark')
+ await page.getByRole('link',{name:'Explore projects'}).click()
+ await expect(page).toHaveURL(/#projects$/)
+ const projectLink=page.getByRole('article',{name:'AWS Infrastructure Automation'}).first().getByRole('link',{name:/Project details/})
+ await projectLink.click()
+ await expect(page).toHaveURL(/#project-aws$/)
+ await expect(page.locator('#project-aws')).toBeVisible()
+ for(const link of await page.locator('a[target="_blank"]').all())await expect(link).toHaveAttribute('rel',/noopener/)
+})

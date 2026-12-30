@@ -1,0 +1,46 @@
+name: Portfolio quality
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-unit-browser:
+    name: Build, unit and browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Typecheck and production build
+        run: npm run build
+      - name: Unit tests
+        run: npm test
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Browser tests against the built local site
+        env:
+          SITE_URL: http://127.0.0.1:4188/
+        run: |
+          set -euo pipefail
+          npm run preview -- --host 127.0.0.1 --port 4188 > preview.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent "$SITE_URL" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent --show-error "$SITE_URL" >/dev/null
+          npm run test:e2e

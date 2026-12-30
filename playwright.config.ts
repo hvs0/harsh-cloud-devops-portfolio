@@ -12,6 +12,7 @@ export default defineConfig({
   use: {
     baseURL: siteUrl,
     trace: 'off',
+    ...(process.env.PW_EXECUTABLE_PATH ? { launchOptions: { executablePath: process.env.PW_EXECUTABLE_PATH } } : {}),
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 })

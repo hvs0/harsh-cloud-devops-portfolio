@@ -24,7 +24,7 @@ const fixture: Project[] = [
       { label: 'Deployed', note: 'Running' },
     ],
     deployment: 'Deployed for the test.',
-    dashboard: { url: 'https://example.com/dash', checkedAt: '2026-12-13', httpStatus: 200 },
+    dashboard: { url: 'https://example.com/dash', checkedAt: '2026-12-13', httpStatus: 200, connected: true },
   },
   {
     id: 'down',
@@ -79,6 +79,7 @@ describe('Projects list rendering', () => {
     expect(live).toHaveLength(2)
     expect(live[0]).toHaveAttribute('href', 'https://aws-infra-dashboard.vercel.app')
     expect(screen.getByRole('link', { name: /Dashboard preview/ })).toHaveAttribute('href', 'https://sre-dashboard-blond.vercel.app')
+    expect(screen.getByRole('link', { name: /Dashboard preview/ })).toHaveTextContent('NOT CONNECTED')
   })
 
   it('links each card to its project page anchor and repository', () => {
@@ -108,6 +109,7 @@ describe('Status labels', () => {
     const card = screen.getByRole('article', { name: 'Fixture down project' })
     expect(within(card).queryByRole('link', { name: /View dashboard/ })).not.toBeInTheDocument()
     expect(within(card).queryByRole('link', { name: /Dashboard preview/ })).not.toBeInTheDocument()
+    expect(within(card).getByText(/Unavailable · last HTTP check/)).toBeInTheDocument()
   })
 
   it('omits dashboard links when there is no dashboard', () => {
@@ -115,6 +117,14 @@ describe('Status labels', () => {
     const card = screen.getByRole('article', { name: 'Fixture no dashboard' })
     expect(within(card).queryByRole('link', { name: /Dashboard preview/ })).not.toBeInTheDocument()
     expect(within(card).queryByRole('link', { name: /View dashboard/ })).not.toBeInTheDocument()
+    expect(within(card).getByText(/No public dashboard/)).toBeInTheDocument()
+  })
+
+  it('treats missing connection evidence as a preview rather than a live dashboard', () => {
+    const unknown = {...fixture[0], dashboard: {...fixture[0].dashboard!, connected: undefined}}
+    render(<Projects state={ready([unknown])} onRetry={() => {}} />)
+    expect(screen.queryByRole('link', {name:/View dashboard/})).not.toBeInTheDocument()
+    expect(screen.getByRole('link', {name:/Dashboard preview/})).toHaveTextContent('Connection not verified')
   })
 })
 
@@ -155,6 +165,7 @@ describe('Project pages', () => {
   it('shows the honest dashboard state on each page', () => {
     render(<ProjectPages state={ready(realProjects)} onRetry={() => {}} />)
     expect(screen.getByRole('link', { name: /Dashboard preview/ })).toHaveAttribute('href', 'https://sre-dashboard-blond.vercel.app')
+    expect(screen.getByRole('link', { name: /Dashboard preview/ })).toHaveTextContent('NOT CONNECTED')
     expect(screen.getAllByRole('link', { name: /View dashboard/ })).toHaveLength(2)
   })
 

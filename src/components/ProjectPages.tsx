@@ -1,7 +1,7 @@
 import { ArrowRight, GitBranch } from 'lucide-react'
 import type { Project } from '../types'
 import type { ProjectsState } from '../useProjects'
-import { dashboardState, statusClasses } from '../status'
+import { statusClasses } from '../status'
 import DashboardStatus from './DashboardStatus'
 import { accentClasses, iconMap } from './Projects'
 import { EmptyPanel, ErrorPanel, LoadingGrid } from './ProjectsState'
@@ -12,7 +12,7 @@ function ProjectPage({ project }: { project: Project }) {
 
   return (
     <article id={`project-${project.id}`} aria-labelledby={`page-${project.id}`} className="scroll-mt-32 sm:scroll-mt-24">
-      <div className="rounded-lg border border-line bg-panel">
+      <div className="project-detail rounded-lg border border-line bg-panel">
         <div className={`h-1 w-full rounded-t-lg ${accent.bar}`} />
         <div className="grid gap-10 p-6 sm:p-8 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="min-w-0">
@@ -76,7 +76,7 @@ function ProjectPage({ project }: { project: Project }) {
               <p className="mt-3 text-sm leading-relaxed text-muted">{project.deployment}</p>
             </div>
 
-            {project.dashboard && dashboardState(project.dashboard) !== "down" && <div>
+            {<div>
               <h4 className="font-mono text-xs uppercase tracking-wider text-muted">Dashboard</h4>
               <div className="mt-3">
                 <DashboardStatus dashboard={project.dashboard} />

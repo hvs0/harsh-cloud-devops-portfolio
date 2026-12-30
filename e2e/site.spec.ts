@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, request as playwrightRequest } from '@playwright/test'
 
 // One end-to-end test: load the live site, check the sections, check every
 // external link returns HTTP 200, and check the page logs no console errors.
@@ -31,9 +31,26 @@ test('live site loads, shows all sections, external links return 200, no console
   )
   expect(hrefs.length, 'external links found').toBeGreaterThan(0)
   const failures: string[] = []
-  for (const href of hrefs) {
-    const res = await request.get(href, { timeout: 60_000 })
-    if (res.status() !== 200) failures.push(`${res.status()} ${href}`)
+  // Keep local SPA checks direct; an explicitly provided proxy may be required
+  // for public external requests in a network-restricted CI/QA environment.
+  const external = process.env.PW_EXTERNAL_PROXY
+    ? await playwrightRequest.newContext({ proxy: { server: process.env.PW_EXTERNAL_PROXY } })
+    : request
+  try {
+    for (const href of hrefs) {
+      // Retry only transport interruptions; never retry/ignore an observed non-200.
+      let status: number | undefined
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try { status = (await external.get(href, { timeout: 30_000 })).status(); break }
+        catch (error) {
+          if (attempt === 2 || !/EAI_AGAIN|ECONNRESET|ETIMEDOUT|socket hang up|Timeout/i.test(String(error))) throw error
+          await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)))
+        }
+      }
+      if (status !== 200) failures.push(`${status} ${href}`)
+    }
+  } finally {
+    if (external !== request) await external.dispose()
   }
   expect(failures, 'external links not returning 200').toEqual([])
 
